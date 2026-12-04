@@ -1112,13 +1112,13 @@ void radio_handle_data_timer_tick()
 
 static bool radio_check_time_sync(radio_transmit_entry *entry, uint32_t time_millis, uint8_t gps_fix)
 {
-    uint32_t time_sync_offset_millis = entry->time_sync_seconds_offset * 1000;
+    uint32_t time_sync_offset_millis = (uint32_t)(entry->time_sync_seconds_offset * 1000);
 
     if (time_millis < time_sync_offset_millis) {
         return false;
     }
 
-    uint32_t time_sync_millis = entry->time_sync_seconds * 1000;
+    uint32_t time_sync_millis = (uint32_t)(entry->time_sync_seconds * 1000);
 
     uint32_t time_with_offset_millis = time_millis - time_sync_offset_millis;
     uint32_t time_sync_period_millis = time_with_offset_millis % time_sync_millis;

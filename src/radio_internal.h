@@ -41,8 +41,8 @@ typedef struct _radio_transmit_entry {
     radio_type radio_type;
     radio_data_mode data_mode;
 
-    uint16_t time_sync_seconds;
-    uint16_t time_sync_seconds_offset;
+    float time_sync_seconds;
+    float time_sync_seconds_offset;
 
     // Last scheduled slot serviced by time-synced scheduling. Used to fire a
     // time-synced entry exactly once per period, even though the tolerance
