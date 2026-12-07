@@ -252,6 +252,7 @@ volatile bool nack_received = false;
 
 volatile static uint8_t sync_ubx = 0;
 volatile static uint8_t sync_nmea = 0;
+volatile static uint8_t buffer_pos = 0;
 
 static uBloxChecksum
 ubxg6010_calculate_checksum(const uint8_t msgClass, const uint8_t msgId, const uint8_t *message, uint16_t size)
@@ -833,6 +834,7 @@ void ubxg6010_reset_parser()
 {
     sync_ubx = 0;
     sync_nmea = 0;
+    buffer_pos = 0;
 }
 
 void ubxg6010_clear_data()
@@ -876,7 +878,6 @@ static void ubxg6010_handle_nmea_output(uint8_t data)
 
 void ubxg6010_handle_incoming_byte(uint8_t data, uint8_t reset)
 {
-    static uint8_t buffer_pos = 0;
     static uint8_t incoming_packet_buffer[sizeof(uBloxPacket) + sizeof(uBloxChecksum)];
     static uBloxPacket *incoming_packet = (uBloxPacket *) incoming_packet_buffer;
 
