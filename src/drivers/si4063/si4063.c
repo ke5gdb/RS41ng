@@ -456,6 +456,16 @@ void si4063_set_frequency_offset(uint16_t offset)
     si4063_send_command(SI4063_COMMAND_SET_PROPERTY, sizeof(data), data);
 }
 
+// Convert an offset in 1/100 Hz to MODEM_FREQ_OFFSET units, rounded to nearest.
+// The unit size depends on the band: about 12.2 Hz at 70 cm, but only 4.07 Hz at 2 m.
+uint16_t si4063_calculate_frequency_offset(uint32_t frequency_hz, uint32_t offset_hz_100)
+{
+    const uint64_t divisor = 2ULL * SI4063_CLOCK * 100ULL; // SY_SEL = Div-by-2
+    uint64_t scaled = (uint64_t) offset_hz_100 * (1UL << 19) * si4063_get_outdiv(frequency_hz);
+
+    return (uint16_t) ((scaled + divisor / 2) / divisor);
+}
+
 static uint32_t si4063_calculate_deviation(uint32_t deviation_hz)
 {
     uint8_t outdiv = si4063_get_outdiv(current_frequency_hz);

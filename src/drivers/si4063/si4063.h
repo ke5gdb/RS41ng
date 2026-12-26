@@ -22,6 +22,7 @@ void si4063_set_tx_frequency(uint32_t frequency_hz);
 void si4063_set_data_rate(const uint32_t rate_bps);
 void si4063_set_tx_power(uint8_t power);
 void si4063_set_frequency_offset(uint16_t offset);
+uint16_t si4063_calculate_frequency_offset(uint32_t frequency_hz, uint32_t offset_hz_100);
 void si4063_set_frequency_deviation(uint32_t deviation);
 void si4063_set_modulation_type(si4063_modulation_type type);
 int32_t si4063_read_temperature_celsius_100();

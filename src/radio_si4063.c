@@ -26,6 +26,7 @@
 
 static volatile bool radio_si4063_state_change = false;
 static volatile uint32_t radio_si4063_freq = 0;
+static volatile uint16_t radio_si4063_tone_step = 0;
 
 bool radio_start_transmit_si4063(radio_transmit_entry *entry, radio_module_state *shared_state)
 {
@@ -66,7 +67,9 @@ bool radio_start_transmit_si4063(radio_transmit_entry *entry, radio_module_state
         case RADIO_DATA_MODE_HORUS_V2:
         case RADIO_DATA_MODE_HORUS_V3: {
             fsk_tone *idle_tone = mfsk_get_idle_tone(&entry->fsk_encoder);
-            frequency_offset = (uint16_t) idle_tone->index + HORUS_FREQUENCY_OFFSET_SI4063;
+            radio_si4063_tone_step = si4063_calculate_frequency_offset(entry->frequency,
+                    shared_state->radio_current_tone_spacing_hz_100);
+            frequency_offset = (uint16_t) (idle_tone->index * radio_si4063_tone_step + HORUS_FREQUENCY_OFFSET_SI4063);
             modulation_type = SI4063_MODULATION_TYPE_CW;
             use_direct_mode = false;
 
@@ -418,8 +421,7 @@ inline void radio_handle_data_timer_si4063()
                 break;
             }
 
-            // NOTE: The factor of 23 will produce a tone spacing of about 270 Hz, which is the standard spacing for Horus 4FSK
-            si4063_set_frequency_offset(tone_index * 23 + HORUS_FREQUENCY_OFFSET_SI4063);
+            si4063_set_frequency_offset(tone_index * radio_si4063_tone_step + HORUS_FREQUENCY_OFFSET_SI4063);
 
             radio_shared_state.radio_symbol_count_interrupt++;
             break;
