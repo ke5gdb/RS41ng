@@ -36,11 +36,12 @@ void usart_ext_init(uint32_t baud_rate)
     HAL_GPIO_Init(BANK_EXT_USART_RX, &gpio_init);
 
     HAL_NVIC_DisableIRQ(EXT_USART_IRQn);
+
+    // Instance must be set and clocked before any register access: a NULL Instance causes a HardFault
+    usart_ext_handle.Instance = EXT_USART;
+    EXT_USART_CLK_ENABLE();
     __HAL_UART_DISABLE(&usart_ext_handle);
 
-    EXT_USART_CLK_ENABLE();
-
-    usart_ext_handle.Instance = EXT_USART;
     usart_ext_handle.Init.BaudRate = baud_rate;
     usart_ext_handle.Init.WordLength = USART_WORDLENGTH_8B;
     usart_ext_handle.Init.StopBits = USART_STOPBITS_1;
